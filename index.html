@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bug Reporter Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">🐛</div>
+        <span class="brand-text">BugReporter</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-filter="all">
+          <span class="nav-icon">📋</span>
+          <span>All Bugs</span>
+        </a>
+        <a href="#" class="nav-item" data-filter="critical">
+          <span class="nav-icon">🔴</span>
+          <span>Critical</span>
+          <span class="nav-badge" id="sidebarCritical">0</span>
+        </a>
+        <a href="#" class="nav-item" data-filter="open">
+          <span class="nav-icon">🟡</span>
+          <span>Open</span>
+          <span class="nav-badge" id="sidebarOpen">0</span>
+        </a>
+        <a href="#" class="nav-item" data-filter="resolved">
+          <span class="nav-icon">✅</span>
+          <span>Resolved</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-search">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Search bugs by title, description, or ID...">
+        </div>
+        <div class="header-actions">
+          <div class="sync-dropdown">
+            <button class="btn-filter" id="syncDropdownBtn">
+              <span>🔄</span> Sync <span class="dropdown-arrow">▼</span>
+            </button>
+            <div class="sync-dropdown-menu" id="syncDropdownMenu">
+              <div class="sync-dropdown-header">Select Software</div>
+              <button class="sync-option" data-source="paperclip">
+                <span class="sync-icon">📎</span>
+                <div class="sync-info">
+                  <div class="sync-name">Paperclip</div>
+                  <div class="sync-desc">AI agent issues &amp; failed runs</div>
+                </div>
+              </button>
+              <button class="sync-option" data-source="vscode">
+                <span class="sync-icon">📝</span>
+                <div class="sync-info">
+                  <div class="sync-name">VS Code</div>
+                  <div class="sync-desc">Extension errors &amp; workspace issues</div>
+                </div>
+              </button>
+              <button class="sync-option" data-source="docker">
+                <span class="sync-icon">🐳</span>
+                <div class="sync-info">
+                  <div class="sync-name">Docker</div>
+                  <div class="sync-desc">Container failures &amp; build errors</div>
+                </div>
+              </button>
+              <button class="sync-option" data-source="system">
+                <span class="sync-icon">⚙️</span>
+                <div class="sync-info">
+                  <div class="sync-name">System Logs</div>
+                  <div class="sync-desc">OS errors &amp; service failures</div>
+                </div>
+              </button>
+              <button class="sync-option" data-source="npm">
+                <span class="sync-icon">📦</span>
+                <div class="sync-info">
+                  <div class="sync-name">NPM/Node.js</div>
+                  <div class="sync-desc">Package errors &amp; build failures</div>
+                </div>
+              </button>
+              <button class="sync-option" data-source="git">
+                <span class="sync-icon">🔀</span>
+                <div class="sync-info">
+                  <div class="sync-name">Git</div>
+                  <div class="sync-desc">Merge conflicts &amp; hook failures</div>
+                </div>
+              </button>
+              <div class="sync-dropdown-divider"></div>
+              <button class="sync-option sync-all" data-source="all">
+                <span class="sync-icon">🚀</span>
+                <div class="sync-info">
+                  <div class="sync-name">Sync All Software</div>
+                  <div class="sync-desc">Fetch bugs from all sources</div>
+                </div>
+              </button>
+            </div>
+          </div>
+          <button class="btn-filter" id="themeToggle" title="Toggle theme">
+            <span id="themeIcon">🌙</span>
+          </button>
+          <button class="btn-primary" id="newBugBtn">
+            <span>+</span> New Bug
+          </button>
+        </div>
+      </header>
+
+      <!-- Stats Cards -->
+      <div class="stats-grid">
+        <div class="stat-card total">
+          <div class="stat-icon">🐛</div>
+          <div class="stat-info">
+            <div class="stat-value" id="totalBugs">0</div>
+            <div class="stat-label">Total Bugs</div>
+          </div>
+          <div class="stat-trend">All time</div>
+        </div>
+        <div class="stat-card open">
+          <div class="stat-icon">🔴</div>
+          <div class="stat-info">
+            <div class="stat-value" id="openBugs">0</div>
+            <div class="stat-label">Open</div>
+          </div>
+          <div class="stat-trend">Needs attention</div>
+        </div>
+        <div class="stat-card progress">
+          <div class="stat-icon">🟡</div>
+          <div class="stat-info">
+            <div class="stat-value" id="inProgressBugs">0</div>
+            <div class="stat-label">In Progress</div>
+          </div>
+          <div class="stat-trend">Being fixed</div>
+        </div>
+        <div class="stat-card resolved">
+          <div class="stat-icon">🟢</div>
+          <div class="stat-info">
+            <div class="stat-value" id="resolvedBugs">0</div>
+            <div class="stat-label">Resolved</div>
+          </div>
+          <div class="stat-trend">Done</div>
+        </div>
+        <div class="stat-card critical">
+          <div class="stat-icon">🔥</div>
+          <div class="stat-info">
+            <div class="stat-value" id="criticalBugs">0</div>
+            <div class="stat-label">Critical</div>
+          </div>
+          <div class="stat-trend">Urgent</div>
+        </div>
+      </div>
+
+      <!-- Filters Bar -->
+      <div class="filters-bar" id="filtersBar">
+        <div class="filter-chip">
+          <label>Severity</label>
+          <select id="severityFilter">
+            <option value="">All</option>
+            <option value="critical">Critical</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+        <div class="filter-chip">
+          <label>Status</label>
+          <select id="statusFilter">
+            <option value="">All</option>
+            <option value="open">Open</option>
+            <option value="in-progress">In Progress</option>
+            <option value="resolved">Resolved</option>
+            <option value="closed">Closed</option>
+          </select>
+        </div>
+        <button class="btn-clear" id="clearFilters">
+          <span>✕</span> Clear
+        </button>
+      </div>
+
+      <!-- Bug List Header -->
+      <div class="list-header">
+        <h2>Bug Reports</h2>
+        <span class="list-count" id="bugCount">0 bugs found</span>
+      </div>
+
+      <!-- Bug Cards Container -->
+      <div class="bug-cards" id="bugCards">
+        <!-- Cards rendered by JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-illustration">🔍</div>
+        <h3>No bugs found</h3>
+        <p>Try adjusting your filters or report a new bug.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- New/Edit Bug Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span class="modal-icon">🐛</span>
+          <h2 id="modalTitle">Report New Bug</h2>
+        </div>
+        <button class="modal-close" id="modalClose">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <form class="bug-form" id="bugForm">
+        <div class="form-group">
+          <label for="bugTitle">Bug Title <span class="required">*</span></label>
+          <input type="text" id="bugTitle" placeholder="e.g., Login page crashes on Safari" required>
+          <span class="error-msg" id="titleError">Title is required</span>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="bugSeverity">Severity <span class="required">*</span></label>
+            <select id="bugSeverity" required>
+              <option value="">Select severity</option>
+              <option value="critical">🔴 Critical — System down</option>
+              <option value="high">🟠 High — Major feature broken</option>
+              <option value="medium">🟡 Medium — Feature partially works</option>
+              <option value="low">🟢 Low — Cosmetic issue</option>
+            </select>
+            <span class="error-msg" id="severityError">Please select severity</span>
+          </div>
+          
+          <div class="form-group">
+            <label for="bugStatus">Status</label>
+            <select id="bugStatus">
+              <option value="open">🔴 Open</option>
+              <option value="in-progress">🟡 In Progress</option>
+              <option value="resolved">🟢 Resolved</option>
+              <option value="closed">⚪ Closed</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="bugDescription">Description <span class="required">*</span></label>
+          <textarea id="bugDescription" rows="4" placeholder="Steps to reproduce, expected vs actual behavior..." required></textarea>
+          <span class="error-msg" id="descError">Description is required</span>
+        </div>
+        
+        <div class="form-group">
+          <label for="bugReporter">Reporter</label>
+          <input type="text" id="bugReporter" placeholder="Your name">
+        </div>
+        
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Submit Bug</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Solution Modal -->
+  <div class="modal-overlay" id="solutionModalOverlay">
+    <div class="modal solution-modal">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span class="modal-icon">💡</span>
+          <h2>Bug Solution</h2>
+        </div>
+        <button class="modal-close" id="solutionModalClose">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="solution-content" id="solutionContent">
+        <div class="solution-loading" id="solutionLoading">
+          <div class="spinner"></div>
+          <p>Analyzing bug and generating solution...</p>
+        </div>
+        <div class="solution-result" id="solutionResult" style="display: none;">
+          <div class="solution-section">
+            <div class="section-header">
+              <span class="section-icon">🔍</span>
+              <h3>Root Cause</h3>
+            </div>
+            <p id="rootCause"></p>
+          </div>
+          <div class="solution-section">
+            <div class="section-header">
+              <span class="section-icon">✅</span>
+              <h3>Suggested Fix</h3>
+            </div>
+            <div id="suggestedFix"></div>
+          </div>
+          <div class="solution-section">
+            <div class="section-header">
+              <span class="section-icon">🛡️</span>
+              <h3>Prevention Tips</h3>
+            </div>
+            <ul id="preventionTips"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="software-sync.js"></script>
+</body>
+</html>
